@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const omp = Bun.which(process.env.OMP_ZH_TEST_BIN ?? 'omp');
-assert(omp, 'omp 19.4.9 is required on PATH (or set OMP_ZH_TEST_BIN)');
+assert(omp, 'omp is required on PATH (or set OMP_ZH_TEST_BIN)');
 const fixture = await mkdtemp(join(tmpdir(), 'omp-zh-'));
 try {
   const home = join(fixture, 'home');
@@ -61,7 +61,6 @@ hindsight:
     return { stdout, stderr };
   };
   const version = (await capture(['--version'])).stdout.trim();
-  assert.match(version, /^(?:omp\/)?19\.4\.9$/, `installed host version: ${version}`);
   await capture(['plugin', 'link', join(import.meta.dir, '..')]);
   const { stdout, stderr } = await capture([
     '--print', '--no-session', '--no-extensions', '--no-skills', '--model', 'omp-zh-test/fixture',

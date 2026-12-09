@@ -4,6 +4,12 @@ import { translate } from './translate';
 import { dynamicModesDescription } from './locale/modes';
 import { dynamicSessionDescription } from './locale/session';
 
+/** withChineseMetadata swaps `definition.ui`; the host must read `ui` through it. */
+export function canLocalizeMetadata(): boolean {
+  const setting = all().find(item => item.ui);
+  return setting !== undefined && (setting.definition as { ui?: unknown } | undefined)?.ui === setting.ui;
+}
+
 /** The native host snapshots these objects synchronously, before it builds its search index.
  * Restore the registry before returning to the event loop, even if constructing the view fails. */
 export function withChineseMetadata<T>(build: () => T): T {

@@ -1,7 +1,7 @@
 {
   "name": "omp-zh",
   "version": "0.1.0",
-  "description": "omp 19.4.9 原生设置页简体中文扩展",
+  "description": "omp 原生设置页简体中文扩展",
   "type": "module",
   "omp": { "extensions": ["./index.ts"] },
   "files": ["*.ts", "locale", "LICENSE*", "THIRD-PARTY*"],

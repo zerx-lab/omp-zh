@@ -501,8 +501,9 @@ let registered = false;
 export function registerTerminalPrefsPainter(): void {
 	if (registered) return;
 	const probe = new UiNode("prefs", {});
-	const defaultPainter = painterFor(probe)!;
-	const defaultWidget = widgetFor(probe)!;
+	const defaultPainter = painterFor(probe);
+	const defaultWidget = widgetFor(probe);
+	if (!defaultPainter || !defaultWidget) throw new Error("缺少原生 prefs 绘制器");
 	const widgetNodes = new WeakMap<UiNode, UiNode>();
 	const widgetNode = (node: UiNode): UiNode => {
 		if (prefsProps(node).role !== SETTINGS_ROLE) return node;
