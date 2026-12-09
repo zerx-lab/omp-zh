@@ -31,6 +31,8 @@ export default {
 	"Enforce Seen-Line Guard": "只允许以已显示的行定位编辑",
 	"Reject edits anchored on lines a prior read/search never displayed in full":
 		"如果编辑以此前读取或搜索时从未完整显示的行为定位基准，则拒绝该编辑。",
+	"Encourage Edits": "优先使用编辑工具",
+	"Require the edit tool for file edits and forbid sed/perl/python edits": "要求使用 edit 工具修改文件，禁止通过 sed、perl 或 python 修改。",
 	"Record Parse Regressions": "记录编辑引入的解析错误",
 	"Append full before/after source when an edit introduces an AST parse failure":
 		"编辑导致 AST 解析失败时，追加记录编辑前后的完整源码。",

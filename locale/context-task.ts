@@ -32,6 +32,11 @@ export default {
 	"Summarize in place with a compaction model without using server compaction": "使用压缩模型就地生成摘要，无需调用服务端压缩。",
 	Shake: "清理可恢复内容",
 	"Drop recoverable heavy content in place without an LLM call": "就地移除可恢复的大体积内容，无需调用大语言模型。",
+	"Progressively compact and elide recoverable heavy content in place without an LLM call": "就地逐步压缩并省略可恢复的大体积内容，无需调用大语言模型。",
+	"Rank conversation context against the followup query with Spotlight and progressively trim to budget":
+		"使用 Spotlight 按后续查询对会话上下文排序，并逐步裁剪到预算以内。",
+	"Have the @smol model scan the turn index, mark key turns verbatim, and deliver a grounded digest":
+		"由 @smol 模型扫描回合索引，原样保留关键回合，并生成有据可查的摘要。",
 	"Compaction Threshold": "压缩阈值",
 	"Percent threshold for context maintenance; set to Default to use legacy reserve-based behavior":
 		"按上下文窗口的占用比例触发维护。选择「默认」可继续按预留容量计算。",
@@ -84,6 +89,18 @@ export default {
 		"上下文接近压缩阈值时，提前在后台生成摘要。超过阈值后，将已生成的摘要接入会话。",
 	"Idle Compaction": "空闲时压缩",
 	"Compact context while idle when token count exceeds threshold": "词元数超过阈值时，在空闲期间压缩上下文。",
+	"Compact context when idle exceeds threshold (warm-prefix methods run on the idle timer; prefix-free methods run on cold resumption)":
+		"空闲超过阈值时压缩上下文。沿用缓存前缀的方式在空闲计时到点时运行，不依赖前缀的方式在冷恢复会话时运行。",
+	"Idle Compaction Method Order": "空闲压缩方式顺序",
+	"Preferred fallback order for idle compaction; prefix-free methods (spotlight, shake, smolscan, snapcompact) defer to cold resumption while warm-prefix methods (remote, handoff, soft) run on the idle timer":
+		"空闲压缩时按此顺序尝试。不依赖前缀的方式（spotlight、shake、smolscan、snapcompact）推迟到冷恢复会话时运行，沿用缓存前缀的方式（remote、handoff、soft）在空闲计时到点时运行。",
+	"Spotlight Target Tokens": "Spotlight 目标词元数",
+	"Target token budget for Spotlight contextual compaction and progressive trimming": "Spotlight 上下文压缩和逐步裁剪的目标词元预算。",
+	"32K tokens": "3.2 万词元",
+	"48K tokens": "4.8 万词元",
+	"64K tokens": "6.4 万词元",
+	"96K tokens": "9.6 万词元",
+	"128K tokens": "12.8 万词元",
 	"Idle Compaction Threshold": "空闲压缩阈值",
 	"Token count above which idle compaction triggers": "词元数超过此值后触发空闲压缩。",
 	"400K tokens": "40 万词元",
@@ -257,6 +274,8 @@ export default {
 	"Batch Task Calls": "批量调用任务工具",
 	"Switch the task tool to its batch shape: one call carries { context, tasks[] } — one subagent per item, with an optional per-item agent (defaulting to the session spawn-policy agent), per-item isolation, and a required shared context prepended to every assignment. With async.enabled=true, each spawn runs as an independent background agent with the normal idle/parked lifecycle; otherwise the call blocks for merged results. Disable to restore the flat single-spawn schema.":
 		"将 task 工具切换为批量调用格式。每次调用传入 { context, tasks[] }，每项由一个子智能体处理，可分别指定智能体（默认由会话启动策略决定）并单独隔离。必填的共享上下文会加在每项任务说明的开头。async.enabled=true 时，每个子智能体都在后台独立运行，沿用正常的空闲和挂起机制。否则，调用会等待结果汇总。关闭即可恢复只启动一个子智能体的扁平参数结构。",
+	"Switch the task tool to its batch shape: one call carries { context, tasks[] } — one subagent per item, with an optional per-item agent (defaulting to the session spawn-policy agent), per-item isolation, and a required shared context prepended to every assignment. Nonblocking agents return job IDs; blocking agents return inline. Disable to restore the flat single-spawn schema.":
+		"将 task 工具切换为批量调用格式。每次调用传入 { context, tasks[] }，每项由一个子智能体处理，可分别指定智能体（默认由会话启动策略决定）并单独隔离。必填的共享上下文会加在每项任务说明的开头。非阻塞智能体返回作业 ID，阻塞智能体直接返回结果。关闭即可恢复只启动一个子智能体的扁平参数结构。",
 	"Sequential Task Steps": "按顺序执行任务步骤",
 	"Spawns take ordered `steps` instead of one `task`: the subagent gets the first step, then each next one once it finishes the previous; past 4 steps, earlier messages carry two or more. The last step's result is the task's result.":
 		"启动时传入有序的 `steps`，取代单个 `task`。子智能体先收到第一步，完成后再收到下一步。超过 4 步时，较早的消息会一次传入两个或更多步骤。最后一步的结果就是任务结果。",
@@ -330,6 +349,11 @@ export default {
 	"Agent Idle TTL": "子智能体空闲保留时间",
 	"How long an idle subagent stays live in memory before being parked to disk (ms). Parked agents are revived automatically when messaged or resumed. 0 keeps idle agents live until exit.":
 		"空闲子智能体在状态挂起到磁盘前保留在内存中的时长（毫秒）。挂起后，收到消息或继续运行时会自动恢复。设为 0 时，空闲智能体一直保留到退出。",
+	"How long an idle subagent stays live in memory before being parked to disk (ms). Parked agents are revived automatically when messaged or resumed. 0 turns the timer off; Max Idle Agents still applies.":
+		"空闲子智能体在状态挂起到磁盘前保留在内存中的时长（毫秒）。挂起后，收到消息或继续运行时会自动恢复。设为 0 时关闭计时，但仍受「空闲子智能体上限」限制。",
+	"Max Idle Agents": "空闲子智能体上限",
+	"How many finished subagents stay live in memory at once. Beyond this, the ones idle longest are parked to disk right away, even before their idle TTL; they are revived automatically when messaged or resumed. 0 removes the limit.":
+		"同时保留在内存中的已完成子智能体数量上限。超出后，空闲最久的子智能体会立即挂起到磁盘，即使尚未达到空闲保留时间。收到消息或继续运行时会自动恢复。设为 0 时不限数量。",
 	"Soft Subagent Request Budget": "子智能体请求数软上限",
 	"Soft per-subagent request budget (assistant requests per run). Crossing it injects a wrap-up steering notice (see task.softRequestBudgetNotice); at 1.5x the budget the run is force-stopped and the agent must hand back its partial findings. 0 disables the guard. Bundled scout/sonic agents cap out at a lower built-in budget, so a value below that cap still applies to them. A task.agentSoftRequestBudget entry replaces this budget for the agent it names.":
 		"限制每个子智能体单次运行发起的请求数。超过软上限时加入收尾提示（见 task.softRequestBudgetNotice）。达到上限的 1.5 倍时强制停止，智能体必须交回已取得的部分结果。设为 0 可取消此限制。内置的 scout/sonic 智能体还有更低的内置上限，若这里设得更低，则采用这里的值。task.agentSoftRequestBudget 中的条目可覆盖指定智能体的软上限。",

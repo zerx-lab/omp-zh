@@ -285,6 +285,8 @@ export default {
 	"Wake Print Mode on Job Results": "后台作业结果唤醒打印模式",
 	"In print mode (-p, --mode json), keep running after the last prompt while this run's background jobs are active, and start another turn in the same session with each job's result; exits once no job or result is pending. Off: print mode exits after its prompts and cancels running jobs, and slow bash/eval calls are not auto-backgrounded":
 		"在打印模式（-p、--mode json）下，如果本次运行的后台作业仍在进行，处理完最后一条提示后继续运行。每条作业结果都会在同一会话中启动新一轮，直到没有待处理的作业或结果。关闭后，打印模式会在处理完提示后退出，取消仍在运行的作业，耗时较长的 bash/eval 调用也不会自动转入后台。",
+	"In print mode (-p, --mode json), keep running after the last prompt for managed job results and wake the session to handle them. Shell children left running with & do not hold the final answer. Off: print mode exits after its prompts, and slow bash/eval calls stay in the foreground":
+		"在打印模式（-p、--mode json）下，处理完最后一条提示后继续运行，等待受管作业的结果，并唤醒会话处理这些结果。用 & 留在后台运行的 shell 子进程不会推迟最终回答。关闭后，打印模式会在处理完提示后退出，耗时较长的 bash/eval 调用也保留在前台。",
 	"Live Job Widgets": "作业实时组件",
 	"Draw a live widget for each running background job (charts, bars, status grids derived from its output) in the wait card, the jobs pill and the jobs sheet, and caption long shell commands with one line on what they do. The `widget` model role (default: `smol`) writes one spec and at most one caption per job; updates need no further model calls":
 		"在等待卡片、胶囊形作业按钮和作业面板中，为每个正在运行的后台作业绘制实时组件（根据输出生成图表、进度条或状态网格），并用一行文字说明较长 shell 命令的用途。`widget` 模型角色（默认 `smol`）为每个作业生成一份组件定义和最多一条说明，后续更新无需再次调用模型。",
@@ -329,6 +331,10 @@ export default {
 		"通过 omp 浏览器中继控制自己的 Chrome 标签页。使用 `omp browser-relay install` 一次性安装扩展。Chrome 运行期间，由扩展的本机宿主提供中继服务。中继优先于“浏览器 CDP 地址”。可用 PI_BROWSER_RELAY=0 或 PI_BROWSER_RELAY=1 覆盖，也可设为 PI_BROWSER_RELAY=only 以仅使用中继（用于从扩展侧边栏启动的会话）。子智能体只在打开标签页时传入 app: \"relay\"，或中继是唯一浏览器时使用它。",
 	"Browser Relay URL": "浏览器中继地址",
 	"Override local browser relay discovery, for example to reach a relay forwarded from another machine.": "覆盖本机浏览器中继的自动发现结果，例如用于连接从另一台机器转发来的中继。",
+	"Browser Relay Browser": "浏览器中继使用的浏览器",
+	"The browser `omp browser-relay install` registers the extension in and `omp browser-relay chill` restarts. Auto picks Google Chrome when installed, else the first supported browser found; a named browser that is not installed is reported, never replaced by another.":
+		"`omp browser-relay install` 为其注册扩展、`omp browser-relay chill` 重启的浏览器。选择“自动”时，已安装 Google Chrome 则使用它，否则使用找到的第一个受支持浏览器。指定的浏览器未安装时会报告错误，不会改用其他浏览器。",
+	"Google Chrome when installed, else the first browser found": "已安装 Google Chrome 时使用它，否则使用找到的第一个浏览器。",
 	"Headless Browser": "无头浏览器",
 	"Run the browser without a window (disable to show it). omp's WebKit tabs gain or lose their windows at once where the engine ships its viewer (macOS); elsewhere a visible browser is Chromium, launched in the new mode by the next open.":
 		"让浏览器在无窗口模式下运行。关闭此项可显示窗口。在引擎自带查看器的平台（macOS），omp 的 WebKit 标签页会立即显示或隐藏窗口。在其他平台，可见浏览器由 Chromium 提供，下次打开时将以新模式启动。",
@@ -353,4 +359,7 @@ export default {
 	"Screenshot Directory": "截图目录",
 	"Directory to save screenshots. If unset, screenshots go to a temp file. Supports ~. Examples: ~/Downloads, ~/Desktop, /sdcard/Download (Android)":
 		"截图的保存目录。未设置时，截图会保存为临时文件。支持 ~，例如 ~/Downloads、~/Desktop 或 /sdcard/Download（Android）。",
+	"Background CPU Sampling": "后台 CPU 采样",
+	"While an agent run is active, CPU-profile every thread for 5-20 s at random intervals; the daemon aggregates CPU hotspots and event-loop stalls into perf/perf.db under the agent dir":
+		"智能体运行期间，每隔随机时间对所有线程进行 5–20 秒的 CPU 性能分析。守护进程将 CPU 热点和事件循环卡顿汇总到智能体目录下的 perf/perf.db。",
 } as const;
